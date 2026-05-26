@@ -62,7 +62,7 @@ def trace_code_review(code_snippet: str, language: str) -> Generator[None, None,
                 "code_preview": code_snippet[:100] + ("..." if len(code_snippet) > 100 else ""),
             },
         ) as run:
-            run.metadata = {
+            metadata = {
                 "app": "automated_code_reviewer",
                 "language": language,
             }
