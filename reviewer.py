@@ -10,9 +10,13 @@ from groq import Groq
 import streamlit as st
 
 from utils.prompts import SYSTEM_PROMPT, build_review_prompt
+from utils.tracing import trace_code_review, setup_langsmith
 
 PROJECT_DOTENV = Path(__file__).resolve().with_name(".env")
 load_dotenv(dotenv_path=PROJECT_DOTENV, override=False)
+
+# Initialize LangSmith on module load
+setup_langsmith()
 
 def _get_api_key() -> str | None:
     """Resolve the Groq API key from Streamlit secrets first, then local env."""
@@ -40,17 +44,19 @@ def _build_client() -> Groq:
 def review_code(code, language):
     """Analyze code and return a structured markdown review."""
     client = _build_client()
-    response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {
-                "role": "user",
-                "content": build_review_prompt(code, language)
-            }
-        ],
-        temperature=0.3,
-        max_tokens=1024
-    )
+    
+    with trace_code_review(code, language):
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {
+                    "role": "user",
+                    "content": build_review_prompt(code, language)
+                }
+            ],
+            temperature=0.3,
+            max_tokens=1024
+        )
 
     return response.choices[0].message.content

@@ -11,6 +11,7 @@ import streamlit.components.v1 as components
 from reviewer import review_code
 from utils.prompts import SUPPORTED_LANGUAGE_OPTIONS, code_fence_language
 from utils.validation import is_valid_code
+from utils.tracing import is_langsmith_enabled, get_langsmith_status
 
 st.set_page_config(
     page_title="AI Automated Code Reviewer",
@@ -503,6 +504,16 @@ def render_copy_button(text: str, label: str = "Copy review to clipboard") -> No
 
 inject_styles()
 initialize_state()
+
+# LangSmith Status Badge
+langsmith_status = get_langsmith_status()
+langsmith_badge = f"""
+<div style="position: fixed; top: 1rem; right: 2rem; z-index: 999; display: flex; align-items: center; gap: 0.5rem; background: {'rgba(0, 255, 136, 0.1)' if langsmith_status['enabled'] else 'rgba(120, 100, 100, 0.1)'}; border: 1px solid {'rgba(0, 255, 136, 0.2)' if langsmith_status['enabled'] else 'rgba(120, 100, 100, 0.2)'}; border-radius: 999px; padding: 0.5rem 1rem; font-size: 0.8rem; color: {'var(--accent-neon)' if langsmith_status['enabled'] else 'var(--text-muted)'};font-weight: 600;">
+    <span>{"🔍" if langsmith_status["enabled"] else "⊘"}</span>
+    <span>{"LangSmith Enabled" if langsmith_status["enabled"] else "LangSmith Disabled"}</span>
+</div>
+"""
+st.markdown(langsmith_badge, unsafe_allow_html=True)
 
 # Top Navigation Bar
 st.markdown(

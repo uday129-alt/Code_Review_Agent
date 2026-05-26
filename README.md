@@ -14,6 +14,7 @@ A simple AI-powered code review web application built with Python, Streamlit, an
 - Syntax-highlighted code preview
 - Empty input validation and error handling
 - Review history in the current session
+- **LangSmith tracing support** for monitoring and debugging (optional)
 
 ## Project Structure
 
@@ -99,6 +100,31 @@ If you prefer secrets over environment files on Streamlit Cloud, add a `.streaml
 GROQ_API_KEY = "your_groq_api_key"
 GROQ_MODEL = "llama3-70b-8192"
 ```
+
+## LangSmith Tracing (Optional)
+
+The app includes built-in support for LangSmith tracing to monitor and debug your code reviews.
+
+### Quick Setup
+
+1. Get a LangSmith API key from [smith.langchain.com](https://smith.langchain.com/)
+2. Add to your `.env` file:
+
+```env
+LANGSMITH_API_KEY=your_langsmith_api_key
+LANGSMITH_PROJECT=code-reviewer
+```
+
+3. Restart the app. You'll see a "🔍 LangSmith Enabled" badge in the top-right corner.
+
+### Benefits
+
+- Track all code review API calls and responses
+- Monitor token usage and latency
+- Debug any issues with reviews
+- View detailed traces in the LangSmith dashboard
+
+For detailed setup instructions, see [LANGSMITH_SETUP.md](LANGSMITH_SETUP.md).
 
 ## Notes
 
